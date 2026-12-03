@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ff">
+  <title>RuangData — Pendataan Mahasiswa</title>
+  <style>
+    :root {
+      --ink: #211b42;
+      --muted: #89869c;
+      --purple: #6d55e9;
+      --purple-dark: #4a36bd;
+      --lilac: #eeeaff;
+      --coral: #ff806b;
+      --mint: #bff1d7;
+      --yellow: #ffdb70;
+      --paper: #fff;
+      --bg: #f7f6fb;
+      --line: #eeedf4;
+      --shadow: 0 16px 42px rgba(48, 36, 101, .08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .login-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, .92fr) 1.08fr; background: #f2efff; }
+    .login-brand { padding: clamp(32px, 6vw, 88px); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; position: relative; background: var(--purple); color: white; }
+    .brand-mark { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-symbol { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; color: var(--purple-dark); background: var(--yellow); font-weight: 900; }
+    .brand-copy { z-index: 1; position: relative; max-width: 470px; margin: auto 0; }
+    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; opacity: .75; }
+    .brand-copy h1 { font-size: clamp(43px, 6vw, 76px); line-height: .99; letter-spacing: -4px; margin: 18px 0; }
+    .brand-copy p { max-width: 370px; color: rgba(255,255,255,.77); font-size: 16px; }
+    .brand-bottom { opacity: .7; font-size: 12px; z-index: 1; }
+    .shape { position: absolute; border-radius: 50%; pointer-events: none; }
+    .shape-one { width: 260px; height: 260px; right: -85px; top: 10%; background: rgba(255,255,255,.09); }
+    .shape-two { width: 145px; height: 145px; right: 12%; bottom: 12%; background: var(--coral); opacity: .9; }
+    .shape-three { width: 74px; height: 74px; right: 28%; bottom: 37%; background: var(--mint); }
+    .login-side { display: grid; place-items: center; padding: 32px; }
+    .login-card { width: min(440px, 100%); background: var(--paper); border-radius: 26px; padding: clamp(28px, 5vw, 48px); box-shadow: var(--shadow); }
+    .login-card .brand-mark { color: var(--ink); }
+    .login-card h2 { font-size: 30px; letter-spacing: -1px; margin: 34px 0 4px; }
+    .login-card > p { color: var(--muted); margin: 0 0 28px; }
+    .field { margin: 0 0 17px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+    .input-wrap { position: relative; }
+    .input-wrap input, .field select, .field textarea, .toolbar input, .toolbar select { width: 100%; border: 1px solid var(--line); background: #fbfaff; color: var(--ink); border-radius: 11px; padding: 12px 14px; outline: none; transition: .2s; }
+    .input-wrap input:focus, .field select:focus, .field textarea:focus, .toolbar input:focus, .toolbar select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(109,85,233,.12); }
+    .password-toggle { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .login-error { min-height: 20px; color: #d54d4d; font-size: 12px; margin-top: -6px; }
+    .primary-btn, .soft-btn, .danger-btn { border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 750; transition: transform .18s, filter .18s; }
+    .primary-btn:hover, .soft-btn:hover, .danger-btn:hover { transform: translateY(-1px); filter: brightness(.98); }
+    .primary-btn { background: var(--purple); color: white; }
+    .login-submit { width: 100%; padding: 13px; margin-top: 6px; }
+    .soft-btn { background: var(--lilac); color: var(--purple-dark); }
+    .danger-btn { background: #fff0ed; color: #c64b39; }
+    .login-note { margin-top: 20px; text-align: center; color: var(--muted); font-size: 11px; }
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.active { display: flex; }
+    .sidebar { flex: 0 0 246px; background: #fff; padding: 25px 17px 18px; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+    .sidebar .brand-mark { padding: 0 8px; margin-bottom: 36px; }
+    .nav-label { color: #aaa7b7; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; padding: 0 12px; margin: 13px 0 8px; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-item { width: 100%; text-align: left; border: 0; background: transparent; color: #77738b; border-radius: 10px; padding: 11px 12px; font-weight: 650; display: flex; align-items: center; gap: 12px; }
+    .nav-item .nav-icon { display: grid; place-items: center; width: 25px; height: 25px; background: #f6f4fb; border-radius: 8px; font-size: 12px; color: var(--purple); }
+    .nav-item:hover { background: #f8f6ff; color: var(--ink); }
+    .nav-item.active { background: var(--lilac); color: var(--purple-dark); }
+    .sidebar-bottom { margin-top: auto; }
+    .mini-profile { background: #f8f7fc; border-radius: 13px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .avatar { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 13px; background: var(--yellow); color: #725313; font-weight: 800; }
+    .mini-profile strong { display: block; font-size: 12px; }
+    .mini-profile small { color: var(--muted); font-size: 10px; }
+    .logout { width: 100%; text-align: left; border: 0; padding: 12px; color: #9995a8; background: none; font-weight: 650; margin-top: 9px; }
+    .main { flex: 1; min-width: 0; padding: 27px clamp(18px, 3.2vw, 48px) 50px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 30px; }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .topbar-right { display: flex; gap: 12px; align-items: center; }
+    .today { color: var(--muted); font-size: 12px; }
+    .mobile-brand, .menu-toggle { display: none; }
+    .screen { display: none; animation: rise .28s ease both; }
+    .screen.active { display: block; }
+    @keyframes rise { from { opacity: .3; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 24px; }
+    .page-heading h1 { margin: 0; font-size: clamp(26px, 3vw, 36px); line-height: 1.12; letter-spacing: -1.5px; }
+    .page-heading p { color: var(--muted); margin: 7px 0 0; }
+    .tiny-kicker { color: var(--purple); text-transform: uppercase; letter-spacing: 1.4px; font-size: 10px; font-weight: 850; margin-bottom: 9px; }
+    .card { background: var(--paper); border: 1px solid #f0eef6; border-radius: 17px; padding: 20px; box-shadow: 0 5px 18px rgba(49,39,88,.025); }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 17px; }
+    .stat-card { min-height: 132px; position: relative; overflow: hidden; }
+    .stat-card .stat-title { color: var(--muted); font-size: 12px; font-weight: 650; }
+    .stat-card .stat-value { display: block; font-size: 31px; letter-spacing: -1px; margin-top: 10px; font-weight: 800; }
+    .stat-card .stat-foot { color: var(--muted); font-size: 11px; margin-top: 1px; }
+    .stat-bubble { position: absolute; right: 18px; top: 18px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 13px; font-size: 15px; font-weight: 800; }
+    .tint-purple { background: var(--lilac); color: var(--purple); }
+    .tint-coral { background: #fff0ec; color: #ed705e; }
+    .tint-mint { background: #e8fbf1; color: #32966a; }
+    .tint-yellow { background: #fff7dd; color: #a58118; }
+    .dashboard-grid { display: grid; grid-template-columns: 1.35fr .85fr; gap: 16px; }
+    .card-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+    .card-title h3 { margin: 0; font-size: 15px; letter-spacing: -.3px; }
+    .card-title span { font-size: 11px; color: var(--muted); }
+    .bar-chart { height: 180px; display: flex; align-items: end; justify-content: space-around; gap: 13px; padding: 8px 8px 0; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 43px, #f3f1f8 44px, transparent 45px); }
+    .bar-item { flex: 1; max-width: 52px; text-align: center; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+    .bar { width: 100%; min-height: 7px; border-radius: 8px 8px 2px 2px; background: #aa9bf5; transition: height .3s; }
+    .bar-item:nth-child(2n) .bar { background: var(--coral); }
+    .bar-item:last-child .bar { background: #87d9ae; }
+    .legend { display: flex; gap: 7px; align-items: center; color: var(--muted); font-size: 11px; margin-top: 14px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); }
+    .activity-list { display: grid; gap: 16px; }
+    .activity { display: flex; gap: 11px; align-items: flex-start; }
+    .activity-mark { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--lilac); color: var(--purple); font-weight: 800; font-size: 11px; }
+    .activity p { margin: 0; font-size: 12px; font-weight: 650; }
+    .activity small { color: var(--muted); font-size: 10px; }
+    .table-card { padding: 0; overflow: hidden; }
+    .toolbar { padding: 15px 18px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+    .toolbar input { max-width: 270px; background: #fff; }
+    .toolbar select { width: auto; min-width: 125px; background: #fff; }
+    .toolbar .spacer { flex: 1; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 660px; text-align: left; }
+    th { color: #9995a8; font-size: 10px; text-transform: uppercase; letter-spacing: .8px; font-weight: 800; background: #fcfbfe; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid #f2f0f7; }
+    td { font-size: 12px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .student-cell { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+    .student-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--lilac); color: var(--purple-dark); font-size: 11px; font-weight: 800; }
+    .student-cell strong { display: block; font-size: 12px; }
+    .student-cell small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+    .badge { display: inline-flex; align-items: center; border-radius: 30px; padding: 5px 9px; font-size: 10px; font-weight: 750; background: #e9f9ef; color: #328b5f; white-space: nowrap; }
+    .badge.inactive { background: #fff1ed; color: #d26753; }
+    .badge.warn { background: #fff7df; color: #967514; }
+    .row-actions { display: flex; gap: 6px; }
+    .icon-btn { border: 0; background: #f7f5fc; color: #77718d; border-radius: 8px; padding: 6px 9px; font-size: 10px; font-weight: 750; }
+    .icon-btn:hover { background: var(--lilac); color: var(--purple-dark); }
+    .empty-state { text-align: center; color: var(--muted); padding: 35px; }
+    .form-card { max-width: 850px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .span-2 { grid-column: span 2; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 7px; }
+    .notice { padding: 13px 15px; border-radius: 12px; background: #f4f1ff; color: #6253b7; font-size: 12px; margin-bottom: 17px; }
+    .academic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .program-card { position: relative; overflow: hidden; min-height: 180px; }
+    .program-card h3 { margin: 4px 0 4px; font-size: 18px; }
+    .program-card p { color: var(--muted); margin: 0; font-size: 12px; }
+    .program-count { margin-top: 25px; font-size: 27px; font-weight: 800; }
+    .program-count small { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .program-accent { height: 6px; position: absolute; left: 0; right: 0; top: 0; background: var(--purple); }
+    .program-card:nth-child(2) .program-accent { background: var(--coral); }
+    .program-card:nth-child(3) .program-accent { background: #85d9ac; }
+    .program-card:nth-child(4) .program-accent { background: var(--yellow); }
+    .program-card:nth-child(5) .program-accent { background: #82c9e8; }
+    .program-card:nth-child(6) .program-accent { background: #e89ed2; }
+    .attendance-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; }
+    .attendance-percent { font-size: 43px; font-weight: 850; letter-spacing: -2px; margin: 5px 0 0; }
+    .progress-track { height: 9px; background: #f1eff7; border-radius: 10px; overflow: hidden; margin: 17px 0 8px; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--purple), #b1a3ff); border-radius: inherit; transition: width .3s; }
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .report-card { min-height: 190px; }
+    .report-card h3 { margin: 0 0 5px; }
+    .report-card p { margin: 0 0 17px; color: var(--muted); font-size: 12px; }
+    .report-big { font-size: 36px; font-weight: 850; letter-spacing: -1px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 5; padding: 12px 17px; border-radius: 12px; background: var(--ink); color: white; font-size: 12px; box-shadow: var(--shadow); animation: rise .2s ease both; }
+    @media (max-width: 1050px) {
+      .sidebar { flex-basis: 210px; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+      .academic-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .login-screen { grid-template-columns: 1fr; }
+      .login-brand { min-height: 250px; padding: 25px; }
+      .brand-copy { margin: 38px 0 0; }
+      .brand-copy h1 { font-size: 46px; }
+      .brand-copy p { font-size: 13px; margin-bottom: 0; }
+      .brand-bottom { display: none; }
+      .shape-one { width: 170px; height: 170px; }
+      .shape-two { width: 90px; height: 90px; }
+      .shape-three { width: 45px; height: 45px; }
+      .login-side { padding: 22px 16px 35px; }
+      .login-card { padding: 25px; }
+      .login-card h2 { margin-top: 25px; }
+      .app-shell.active { display: block; }
+      .sidebar { display: none; position: fixed; z-index: 10; inset: 0 auto 0 0; width: 260px; box-shadow: 16px 0 40px rgba(30,20,60,.14); }
+      .sidebar.open { display: flex; }
+      .main { padding: 18px 15px 35px; }
+      .topbar { margin-bottom: 25px; }
+      .menu-toggle { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 10px; background: var(--lilac); color: var(--purple); font-weight: 900; }
+      .mobile-brand { display: flex; align-items: center; gap: 9px; font-weight: 800; }
+      .mobile-brand .brand-symbol { width: 32px; height: 32px; border-radius: 10px; }
+      .topbar-right .today { display: none; }
+      .dashboard-grid, .attendance-layout, .report-grid { grid-template-columns: 1fr; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .toolbar { flex-wrap: wrap; }
+      .toolbar input { max-width: none; flex: 1 1 100%; }
+      .toolbar select { flex: 1; }
+      .toolbar .spacer { display: none; }
+      .academic-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 450px) {
+      .stat-grid { gap: 9px; }
+      .stat-card { padding: 15px; min-height: 120px; }
+      .stat-card .stat-value { font-size: 25px; }
+      .stat-bubble { width: 30px; height: 30px; right: 12px; top: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .span-2 { grid-column: auto; }
+      .academic-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-brand">
+      <div class="brand-mark"><span class="brand-symbol">R.</span><span>RuangData</span></div>
+      <div class="brand-copy">
+        <div class="eyebrow">Campus, in good order</div>
+        <h1>Semua data.<br>Lebih tertata.</h1>
+        <p>Ruang kerja sederhana untuk mengelola perjalanan akademik setiap mahasiswa.</p>
+      </div>
+      <div class="brand-bottom">Pusat data mahasiswa · Tahun akademik 2025/2026</div>
+      <i class="shape shape-one"></i><i class="shape shape-two"></i><i class="shape shape-three"></i>
+    </div>
+    <div class="login-side">
+      <form class="login-card" id="loginForm">
+        <div class="brand-mark"><span class="brand-symbol">R.</span><span>RuangData</span></div>
+        <h2>Selamat datang 👋</h2>
+        <p>Masuk untuk melanjutkan ke ruang kerja Anda.</p>
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap"><input id="username" autocomplete="username" placeholder="nama@kampus.ac.id" required></div>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="password-toggle" id="togglePassword" type="button">LIHAT</button></div>
+        </div>
+        <div class="login-error" id="loginError" role="alert"></div>
+        <button class="primary-btn login-submit" type="submit">Masuk ke RuangData <span aria-hidden="true">→</span></button>
+        <div class="login-note">Akses khusus administrator · RuangData v1.0</div>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-mark"><span class="brand-symbol">R.</span><span>RuangData</span></div>
+      <div class="nav-label">MENU UTAMA</div>
+      <nav class="nav-list" aria-label="Navigasi utama">
+        <button class="nav-item active" data-screen="overview"><span class="nav-icon">01</span>Ringkasan</button>
+        <button class="nav-item" data-screen="students"><span class="nav-icon">02</span>Data Mahasiswa</button>
+        <button class="nav-item" data-screen="form"><span class="nav-icon">03</span>Tambah Mahasiswa</button>
+        <button class="nav-item" data-screen="academic"><span class="nav-icon">04</span>Program Studi</button>
+        <button class="nav-item" data-screen="attendance"><span class="nav-icon">05</span>Kehadiran</button>
+        <button class="nav-item" data-screen="reports"><span class="nav-icon">06</span>Laporan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-profile"><div class="avatar">MF</div><div><strong>Muhfi Admin</strong><small>Administrator</small></div></div>
+        <button class="logout" id="logoutBtn">↪ &nbsp; Keluar dari akun</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button><span class="brand-symbol">R.</span> RuangData</div>
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> <strong id="crumbCurrent">Ringkasan</strong></div>
+        <div class="topbar-right"><span class="today" id="todayText"></span><div class="avatar">MF</div></div>
+      </header>
+
+      <section class="screen active" id="screen-overview">
+        <div class="page-heading"><div><div class="tiny-kicker">Senang bertemu lagi, Muhfi</div><h1>Ringkasan kampus</h1><p>Gambaran singkat data mahasiswa Anda hari ini.</p></div><button class="primary-btn" data-go="form">＋ Tambah mahasiswa</button></div>
+        <div class="stat-grid">
+          <div class="card stat-card"><span class="stat-title">Total mahasiswa</span><strong class="stat-value" id="statTotal">0</strong><div class="stat-foot">seluruh data tercatat</div><span class="stat-bubble tint-purple">✳</span></div>
+          <div class="card stat-card"><span class="stat-title">Mahasiswa aktif</span><strong class="stat-value" id="statActive">0</strong><div class="stat-foot">sedang menempuh studi</div><span class="stat-bubble tint-mint">↗</span></div>
+          <div class="card stat-card"><span class="stat-title">Program studi</span><strong class="stat-value" id="statPrograms">0</strong><div class="stat-foot">bidang akademik</div><span class="stat-bubble tint-coral">⌘</span></div>
+          <div class="card stat-card"><span class="stat-title">Rerata IPK</span><strong class="stat-value" id="statGpa">0.00</strong><div class="stat-foot">dari seluruh mahasiswa</div><span class="stat-bubble tint-yellow">★</span></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card"><div class="card-title"><h3>Mahasiswa per angkatan</h3><span>Distribusi data</span></div><div class="bar-chart" id="cohortChart"></div><div class="legend"><span class="dot"></span>Jumlah mahasiswa per tahun masuk</div></div>
+          <div class="card"><div class="card-title"><h3>Aktivitas terbaru</h3><span>Data terkini</span></div><div class="activity-list" id="activityList"></div></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-students">
+        <div class="page-heading"><div><div class="tiny-kicker">Direktori kampus</div><h1>Data mahasiswa</h1><p>Kelola, cari, dan perbarui informasi mahasiswa.</p></div><button class="primary-btn" data-go="form">＋ Mahasiswa baru</button></div>
+        <div class="card table-card">
+          <div class="toolbar"><input id="studentSearch" type="search" placeholder="Cari nama, NIM, atau email..." aria-label="Cari mahasiswa"><select id="programFilter" aria-label="Filter program studi"><option value="">Semua program studi</option></select><select id="statusFilter" aria-label="Filter status"><option value="">Semua status</option><option>Aktif</option><option>Cuti</option><option>Lulus</option></select><span class="spacer"></span><button class="soft-btn" id="exportStudents">↓ Ekspor CSV</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Mahasiswa</th><th>Program studi</th><th>Angkatan</th><th>IPK</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="studentRows"></tbody></table><div class="empty-state hidden" id="emptyStudents">Belum ada mahasiswa yang cocok dengan pencarian.</div></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-form">
+        <div class="page-heading"><div><div class="tiny-kicker">Direktori kampus</div><h1 id="formHeading">Tambah mahasiswa</h1><p>Isi informasi dasar untuk menyimpan data baru.</p></div></div>
+        <div class="notice">✦ &nbsp; Pastikan NIM unik dan informasi yang dimasukkan sudah benar.</div>
+        <form class="card form-card" id="studentForm">
+          <input type="hidden" id="editId">
+          <div class="form-grid">
+            <div class="field"><label for="fullName">Nama lengkap *</label><input id="fullName" required placeholder="Contoh: Nadia Putri"></div>
+            <div class="field"><label for="nim">NIM *</label><input id="nim" required placeholder="Contoh: 2025001"></div>
+            <div class="field"><label for="email">Email *</label><input id="email" type="email" required placeholder="nama@kampus.ac.id"></div>
+            <div class="field"><label for="phone">Nomor telepon</label><input id="phone" type="tel" placeholder="08xxxxxxxxxx"></div>
+            <div class="field"><label for="program">Program studi *</label><select id="program" required><option value="">Pilih program studi</option><option>Informatika</option><option>Manajemen</option><option>Akuntansi</option><option>Ilmu Komunikasi</option><option>Desain Komunikasi Visual</option><option>Teknik Sipil</option></select></div>
+            <div class="field"><label for="year">Tahun angkatan *</label><input id="year" type="number" min="2000" max="2099" required placeholder="2025"></div>
+            <div class="field"><label for="gpa">IPK</label><input id="gpa" type="number" min="0" max="4" step=".01" placeholder="3.50"></div>
+            <div class="field"><label for="status">Status akademik</label><select id="status"><option>Aktif</option><option>Cuti</option><option>Lulus</option></select></div>
+            <div class="field span-2"><label for="address">Alamat</label><textarea id="address" placeholder="Alamat domisili mahasiswa"></textarea></div>
+          </div>
+          <div class="form-actions"><button class="soft-btn" type="button" data-go="students">Batal</button><button class="primary-btn" type="submit">Simpan data mahasiswa</button></div>
+        </form>
+      </section>
+
+      <section class="screen" id="screen-academic">
+        <div class="page-heading"><div><div class="tiny-kicker">Peta akademik</div><h1>Program studi</h1><p>Komposisi mahasiswa berdasarkan bidang studi.</p></div></div>
+        <div class="academic-grid" id="programCards"></div>
+      </section>
+
+      <section class="screen" id="screen-attendance">
+        <div class="page-heading"><div><div class="tiny-kicker">Aktivitas mahasiswa</div><h1>Kehadiran & status</h1><p>Ringkasan status akademik dari seluruh data tercatat.</p></div></div>
+        <div class="attendance-layout">
+          <div class="card"><div class="card-title"><h3>Rasio mahasiswa aktif</h3><span>Data saat ini</span></div><div class="attendance-percent" id="activePercent">0%</div><div class="progress-track"><div class="progress-fill" id="activeProgress"></div></div><span style="color:var(--muted);font-size:11px" id="activeCaption"></span></div>
+          <div class="card"><div class="card-title"><h3>Status akademik</h3></div><div class="activity-list" id="statusList"></div></div>
+        </div>
+        <div class="card table-card" style="margin-top:16px"><div class="card-title" style="padding:18px 18px 0"><h3>Daftar status mahasiswa</h3><span>Dapat diubah dari data mahasiswa</span></div><div class="table-wrap"><table><thead><tr><th>Mahasiswa</th><th>Program studi</th><th>Angkatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="statusRows"></tbody></table></div></div>
+      </section>
+
+      <section class="screen" id="screen-reports">
+        <div class="page-heading"><div><div class="tiny-kicker">Analisis & data</div><h1>Laporan kampus</h1><p>Ringkasan angka dan ekspor data untuk kebutuhan administrasi.</p></div><button class="primary-btn" id="exportReport">↓ Unduh laporan CSV</button></div>
+        <div class="report-grid">
+          <div class="card report-card"><div class="tiny-kicker">Populasi mahasiswa</div><h3>Total terdata</h3><p>Jumlah seluruh rekam mahasiswa dalam sistem.</p><div class="report-big" id="reportTotal">0</div></div>
+          <div class="card report-card"><div class="tiny-kicker">Capaian akademik</div><h3>Rerata IPK</h3><p>Nilai rerata dari IPK yang telah diisi.</p><div class="report-big" id="reportGpa">0.00</div></div>
+          <div class="card report-card"><div class="tiny-kicker">Perkuliahan</div><h3>Mahasiswa aktif</h3><p>Mahasiswa dengan status aktif.</p><div class="report-big" id="reportActive">0</div></div>
+          <div class="card report-card"><div class="tiny-kicker">Administrasi</div><h3>Data tersimpan</h3><p>Seluruh rekam tersimpan secara lokal di browser ini.</p><button class="soft-btn" id="backupData">Simpan cadangan JSON</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast hidden" id="toast" role="status"></div>
+  <script>
+    (function () {
+      "use strict";
+      const STORAGE_KEY = "ruangdata.students.v1";
+      const AUTH_KEY = "ruangdata.loggedIn";
+      const credentials = { username: "muhfisyahrial@2001", password: "muhfi2304" };
+      const initialStudents = [
+        { id: "s1", name: "Nadia Putri", nim: "2023001", email: "nadia.putri@kampus.ac.id", phone: "081234567801", program: "Informatika", year: 2023, gpa: 3.82, status: "Aktif", address: "Bandung" },
+        { id: "s2", name: "Rizky Ramadhan", nim: "2023002", email: "rizky.r@kampus.ac.id", phone: "081234567802", program: "Manajemen", year: 2023, gpa: 3.54, status: "Aktif", address: "Jakarta" },
+        { id: "s3", name: "Alya Maharani", nim: "2022008", email: "alya.m@kampus.ac.id", phone: "081234567803", program: "Desain Komunikasi Visual", year: 2022, gpa: 3.91, status: "Aktif", address: "Depok" },
+        { id: "s4", name: "Fajar Pratama", nim: "2024004", email: "fajar.p@kampus.ac.id", phone: "081234567804", program: "Teknik Sipil", year: 2024, gpa: 3.28, status: "Cuti", address: "Bogor" },
+        { id: "s5", name: "Salsabila N.", nim: "2021005", email: "salsa.n@kampus.ac.id", phone: "081234567805", program: "Akuntansi", year: 2021, gpa: 3.67, status: "Lulus", address: "Bekasi" },
+        { id: "s6", name: "Dimas Saputra", nim: "2024006", email: "dimas.s@kampus.ac.id", phone: "081234567806", program: "Informatika", year: 2024, gpa: 3.45, status: "Aktif", address: "Tangerang" },
+        { id: "s7", name: "Keisha Amalia", nim: "2022007", email: "keisha.a@kampus.ac.id", phone: "081234567807", program: "Ilmu Komunikasi", year: 2022, gpa: 3.76, status: "Aktif", address: "Jakarta" }
+      ];
+      const programs = ["Informatika", "Manajemen", "Akuntansi", "Ilmu Komunikasi", "Desain Komunikasi Visual", "Teknik Sipil"];
+      let students = loadStudents();
+      let toastTimer;
+      const $ = (id) => document.getElementById(id);
+      const escapeHtml = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+      function loadStudents() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return initialStudents.slice();
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new Error("Format data mahasiswa tidak valid.");
+          return parsed;
+        } catch (error) {
+          console.error("Gagal membaca data mahasiswa:", error);
+          return initialStudents.slice();
+        }
+      }
+      function saveStudents() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(students)); }
+        catch (error) { notify("Data gagal disimpan. Periksa ruang penyimpanan browser."); throw error; }
+      }
+      function notify(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add("hidden"), 2800);
+      }
+      function initials(name) {
+        return name.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+      }
+      function goTo(name) {
+        document.querySelectorAll(".screen").forEach((screen) => screen.classList.toggle("active", screen.id === "screen-" + name));
+        document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.screen === name));
+        const activeNav = document.querySelector('.nav-item[data-screen="' + name + '"]');
+        $("crumbCurrent").textContent = activeNav ? activeNav.textContent.trim().replace(/^\d+/, "").trim() : (name === "form" ? "Tambah Mahasiswa" : name);
+        $("sidebar").classList.remove("open");
+        if (name !== "form") resetForm();
+        window.scrollTo(0, 0);
+      }
+      function statusBadge(status) {
+        const cls = status === "Aktif" ? "" : (status === "Cuti" ? "warn" : "inactive");
+        return '<span class="badge ' + cls + '">' + escapeHtml(status) + "</span>";
+      }
+      function rowMarkup(student, attendance) {
+        const firstCols = '<td><div class="student-cell"><div class="student-avatar">' + escapeHtml(initials(student.name)) + '</div><div><strong>' + escapeHtml(student.name) + '</strong><small>' + escapeHtml(student.nim) + " · " + escapeHtml(student.email) + "</small></div></div></td><td>" + escapeHtml(student.program) + "</td><td>" + escapeHtml(student.year) + "</td>";
+        if (attendance) return "<tr>" + firstCols + "<td>" + statusBadge(student.status) + '</td><td><button class="icon-btn" data-edit="' + escapeHtml(student.id) + '">Ubah</button></td></tr>';
+        return "<tr>" + firstCols + "<td>" + (Number(student.gpa) ? Number(student.gpa).toFixed(2) : "—") + "</td><td>" + statusBadge(student.status) + '<td><div class="row-actions"><button class="icon-btn" data-edit="' + escapeHtml(student.id) + '">Ubah</button><button class="icon-btn" data-delete="' + escapeHtml(student.id) + '" aria-label="Hapus ' + escapeHtml(student.name) + '">Hapus</button></div></td></tr>';
+      }
+      function renderTable() {
+        const query = $("studentSearch").value.trim().toLowerCase();
+        const program = $("programFilter").value;
+        const status = $("statusFilter").value;
+        const filtered = students.filter((s) => (!query || [s.name, s.nim, s.email, s.program].some((v) => String(v).toLowerCase().includes(query))) && (!program || s.program === program) && (!status || s.status === status));
+        $("studentRows").innerHTML = filtered.map((s) => rowMarkup(s, false)).join("");
+        $("emptyStudents").classList.toggle("hidden", filtered.length !== 0);
+        $("statusRows").innerHTML = students.map((s) => rowMarkup(s, true)).join("");
+      }
+      function renderOverview() {
+        const active = students.filter((s) => s.status === "Aktif").length;
+        const gpas = students.map((s) => Number(s.gpa)).filter((gpa) => Number.isFinite(gpa) && gpa > 0);
+        const average = gpas.length ? gpas.reduce((sum, gpa) => sum + gpa, 0) / gpas.length : 0;
+        const years = Array.from(new Set(students.map((s) => Number(s.year)).filter(Number.isFinite))).sort((a, b) => a - b).slice(-5);
+        $("statTotal").textContent = students.length;
+        $("statActive").textContent = active;
+        $("statPrograms").textContent = new Set(students.map((s) => s.program)).size;
+        $("statGpa").textContent = average.toFixed(2);
+        $("reportTotal").textContent = students.length;
+        $("reportActive").textContent = active;
+        $("reportGpa").textContent = average.toFixed(2);
+        const counts = years.map((year) => students.filter((s) => Number(s.year) === year).length);
+        const max = Math.max(1, ...counts);
+        $("cohortChart").innerHTML = years.length ? years.map((year, i) => '<div class="bar-item"><div class="bar" style="height:' + Math.max(8, counts[i] / max * 74) + '%" title="' + counts[i] + ' mahasiswa"></div><span>' + year + "</span></div>").join("") : '<div class="empty-state">Belum ada data angkatan.</div>';
+        const latest = students.slice(-4).reverse();
+        $("activityList").innerHTML = latest.length ? latest.map((s, i) => '<div class="activity"><div class="activity-mark">' + escapeHtml(initials(s.name)) + '</div><div><p>' + escapeHtml(s.name) + " ditambahkan</p><small>" + escapeHtml(s.program) + " · " + escapeHtml(s.year) + "</small></div></div>").join("") : '<div class="empty-state">Belum ada aktivitas.</div>';
+      }
+      function renderPrograms() {
+        $("programCards").innerHTML = programs.map((program) => {
+          const members = students.filter((s) => s.program === program);
+          const average = members.length ? members.reduce((sum, s) => sum + (Number(s.gpa) || 0), 0) / members.length : 0;
+          return '<article class="card program-card"><span class="program-accent"></span><div class="tiny-kicker">Program studi</div><h3>' + escapeHtml(program) + '</h3><p>IPK rata-rata ' + average.toFixed(2) + '</p><div class="program-count">' + members.length + ' <small>mahasiswa</small></div></article>';
+        }).join("");
+      }
+      function renderAttendance() {
+        const active = students.filter((s) => s.status === "Aktif").length;
+        const percent = students.length ? Math.round(active / students.length * 100) : 0;
+        $("activePercent").textContent = percent + "%";
+        $("activeProgress").style.width = percent + "%";
+        $("activeCaption").textContent = active + " dari " + students.length + " mahasiswa berstatus aktif";
+        const statuses = ["Aktif", "Cuti", "Lulus"];
+        $("statusList").innerHTML = statuses.map((status) => {
+          const count = students.filter((s) => s.status === status).length;
+          return '<div class="activity"><div class="activity-mark">' + count + '</div><div><p>' + status + '</p><small>' + (students.length ? Math.round(count / students.length * 100) : 0) + '% dari total mahasiswa</small></div></div>';
+        }).join("");
+      }
+      function renderAll() {
+        renderOverview();
+        renderTable();
+        renderPrograms();
+        renderAttendance();
+      }
+      function resetForm() {
+        $("studentForm").reset();
+        $("editId").value = "";
+        $("formHeading").textContent = "Tambah mahasiswa";
+      }
+      function editStudent(id) {
+        const student = students.find((s) => s.id === id);
+        if (!student) return;
+        $("editId").value = student.id;
+        $("fullName").value = student.name;
+        $("nim").value = student.nim;
+        $("email").value = student.email;
+        $("phone").value = student.phone || "";
+        $("program").value = student.program;
+        $("year").value = student.year;
+        $("gpa").value = student.gpa || "";
+        $("status").value = student.status;
+        $("address").value = student.address || "";
+        $("formHeading").textContent = "Ubah data mahasiswa";
+        goTo("form");
+      }
+      function downloadFile(name, type, content) {
+        const blob = new Blob([content], { type: type });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = name; link.click();
+        URL.revokeObjectURL(url);
+      }
+      function csvCell(value) { return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"'; }
+      function exportCsv() {
+        const header = ["Nama", "NIM", "Email", "Telepon", "Program Studi", "Angkatan", "IPK", "Status", "Alamat"];
+        const rows = students.map((s) => [s.name, s.nim, s.email, s.phone, s.program, s.year, s.gpa, s.status, s.address]);
+        const csv = "\uFEFF" + [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+        downloadFile("ruangdata-mahasiswa.csv", "text/csv;charset=utf-8", csv);
+        notify("Laporan CSV berhasil disiapkan.");
+      }
+      function setLoggedIn(loggedIn) {
+        $("loginScreen").classList.toggle("hidden", loggedIn);
+        $("appShell").classList.toggle("active", loggedIn);
+        if (loggedIn) { renderAll(); goTo("overview"); }
+      }
+      $("loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const username = $("username").value.trim();
+        const password = $("password").value;
+        if (username !== credentials.username || password !== credentials.password) {
+          $("loginError").textContent = "Username atau password belum sesuai. Silakan coba lagi.";
+          return;
+        }
+        $("loginError").textContent = "";
+        sessionStorage.setItem(AUTH_KEY, "true");
+        setLoggedIn(true);
+      });
+      $("togglePassword").addEventListener("click", () => {
+        const input = $("password");
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        $("togglePassword").textContent = visible ? "SEMBUNYI" : "LIHAT";
+      });
+      $("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem(AUTH_KEY); $("password").value = ""; setLoggedIn(false); });
+      $("menuToggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+      document.querySelectorAll(".nav-item").forEach((item) => item.addEventListener("click", () => goTo(item.dataset.screen)));
+      document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => goTo(button.dataset.go)));
+      $("studentSearch").addEventListener("input", renderTable);
+      $("programFilter").addEventListener("change", renderTable);
+      $("statusFilter").addEventListener("change", renderTable);
+      document.addEventListener("click", (event) => {
+        const editButton = event.target.closest("[data-edit]");
+        const deleteButton = event.target.closest("[data-delete]");
+        if (editButton) editStudent(editButton.dataset.edit);
+        if (deleteButton) {
+          const student = students.find((s) => s.id === deleteButton.dataset.delete);
+          if (student && window.confirm("Hapus data " + student.name + "? Tindakan ini tidak dapat dibatalkan.")) {
+            students = students.filter((s) => s.id !== student.id);
+            saveStudents(); renderAll(); notify("Data mahasiswa berhasil dihapus.");
+          }
+        }
+      });
+      $("studentForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const id = $("editId").value;
+        const nim = $("nim").value.trim();
+        if (students.some((s) => s.nim.toLowerCase() === nim.toLowerCase() && s.id !== id)) {
+          $("nim").setCustomValidity("NIM ini sudah terdaftar.");
+          $("nim").reportValidity();
+          $("nim").setCustomValidity("");
+          return;
+        }
+        const student = {
+          id: id || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+          name: $("fullName").value.trim(), nim: nim, email: $("email").value.trim(),
+          phone: $("phone").value.trim(), program: $("program").value, year: Number($("year").value),
+          gpa: Number($("gpa").value) || 0, status: $("status").value, address: $("address").value.trim()
+        };
+        if (id) students = students.map((s) => s.id === id ? student : s);
+        else students.push(student);
+        saveStudents(); renderAll(); resetForm(); goTo("students");
+        notify(id ? "Data mahasiswa berhasil diperbarui." : "Mahasiswa baru berhasil ditambahkan.");
+      });
+      $("exportStudents").addEventListener("click", exportCsv);
+      $("exportReport").addEventListener("click", exportCsv);
+      $("backupData").addEventListener("click", () => {
+        downloadFile("ruangdata-cadangan.json", "application/json;charset=utf-8", JSON.stringify(students, null, 2));
+        notify("Cadangan data JSON berhasil disiapkan.");
+      });
+      $("todayText").textContent = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+      programs.forEach((program) => {
+        const option = document.createElement("option"); option.value = program; option.textContent = program;
+        $("programFilter").appendChild(option);
+      });
+      renderAll();
+      setLoggedIn(sessionStorage.getItem(AUTH_KEY) === "true");
+    }());
+  </script>
+</body>
+</html>
